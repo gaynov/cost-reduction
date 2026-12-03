@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карта бизнес-возможностей VitaStore</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fcfcfc;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 1100px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #2c2c2c;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            font-size: 14px;
+            color: #555;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot-red { background-color: #dc3545; }
+        .dot-yellow { background-color: #ffc107; }
+        .dot-green { background-color: #28a745; }
+
+        .capability-block {
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .capability-block h2 {
+            margin: 0 0 16px 0;
+            font-size: 20px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+        .pills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* Базовый стиль плашки */
+        .pill {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            white-space: nowrap;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+
+        /* Цветовые статусы L2 */
+        .pill-red {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+        .pill-yellow {
+            background-color: #fff3cd;
+            color: #856404;
+            border-left-color: #ffc107;
+        }
+        .pill-green {
+            background-color: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        /* Цветовая палитра L1 (от светлого к темному) */
+        .block-1 { background-color: #e2ebd5; }
+        .block-2 { background-color: #d0dfc0; }
+        .block-3 { background-color: #bed3ab; }
+        .block-4 { background-color: #abc796; }
+        .block-5 { background-color: #98bb81; }
+        .block-6 { background-color: #85af6c; }
+        .block-7 { background-color: #729f57; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Карта бизнес-возможностей VitaStore</h1>
+
+    <div class="legend">
+        <div class="legend-item"><div class="dot dot-red"></div> Проблема (Трансформация)</div>
+        <div class="legend-item"><div class="dot dot-yellow"></div> Есть проблемы</div>
+        <div class="legend-item"><div class="dot dot-green"></div> Хорошо (Целевая система)</div>
+    </div>
+
+    <!-- 1. Развитие сети -->
+    <div class="capability-block block-1">
+        <h2>Развитие сети</h2>
+        <div class="pills-container">
+            <div class="pill pill-green">Поиск новых магазинов</div>
+            <div class="pill pill-green">Переговоры о покупке</div>
+            <div class="pill pill-green">Подготовка и оформление сделки</div>
+        </div>
+    </div>
+
+    <!-- 2. Подключение новых магазинов (онбординг) -->
+    <div class="capability-block block-2">
+        <h2>Подключение новых магазинов (онбординг)</h2>
+        <div class="pills-container">
+            <div class="pill pill-yellow">IT-аналитика</div>
+            <div class="pill pill-red">Настройка локальных серверов</div>
+            <div class="pill pill-yellow">Заведение в систему новой номенклатуры</div>
+            <div class="pill pill-red">Маппинг товаров</div>
+        </div>
+    </div>
+
+    <!-- 3. Розничные операции -->
+    <div class="capability-block block-2">
+        <h2>Розничные операции</h2>
+        <div class="pills-container">
+            <div class="pill pill-red">Пробитие чеков (касса)</div>
+            <div class="pill pill-red">Локальный расчёт премий продавцам</div>
+            <div class="pill pill-red">Приём товара от локальных поставщиков</div>
+            <div class="pill pill-red">Ведение программы лояльности в тетрадке</div>
+            <div class="pill pill-red">Инкассация и печать ценников</div>
+        </div>
+    </div>
+
+    <!-- 4. Управление IT-инфраструктурой -->
+    <div class="capability-block block-3">
+        <h2>Управление IT-инфраструктурой</h2>
+        <div class="pills-container">
+            <div class="pill pill-red">Администрирование серверов</div>
+            <div class="pill pill-red">Поддержка легаси</div>
+            <div class="pill pill-yellow">Управление жизненным циклом ПО и лицензий</div>
+            <div class="pill pill-red">Управление безопасностью и соответствием требованиям</div>
+            <div class="pill pill-yellow">Управление конечными устройствами (кассы, терминалы)</div>
+        </div>
+    </div>
+
+    <!-- 5. IT-поддержка -->
+    <div class="capability-block block-4">
+        <h2>IT-поддержка</h2>
+        <div class="pills-container">
+            <div class="pill pill-green">Обнаружение инцидентов</div>
+            <div class="pill pill-green">Классификация инцидентов</div>
+            <div class="pill pill-green">Приоритизация инцидентов</div>
+            <div class="pill pill-green">Назначение исполнителя</div>
+            <div class="pill pill-green">Контроль SLA</div>
+            <div class="pill pill-green">Закрытие инцидента</div>
+        </div>
+    </div>
+
+    <!-- 6. Управление ассортиментом -->
+    <div class="capability-block block-5">
+        <h2>Управление ассортиментом</h2>
+        <div class="pills-container">
+            <div class="pill pill-green">Промоакции и ценообразование</div>
+            <div class="pill pill-yellow">Управление номенклатурой и категориями</div>
+            <div class="pill pill-green">Управление поставками и запасами</div>
+            <div class="pill pill-green">Логистика</div>
+            <div class="pill pill-yellow">Отношения с поставщиками</div>
+        </div>
+    </div>
+
+    <!-- 7. Финансы и управление затратами -->
+    <div class="capability-block block-6">
+        <h2>Финансы и управление затратами</h2>
+        <div class="pills-container">
+            <div class="pill pill-yellow">Управление TCO ИТ-инфраструктуры</div>
+            <div class="pill pill-green">Бюджетирование ИТ и операционных расходов</div>
+            <div class="pill pill-green">Учёт затрат на интеграцию новых магазинов</div>
+            <div class="pill pill-green">Оценка экономического эффекта трансформации</div>
+            <div class="pill pill-green">Контроль лицензионных платежей</div>
+            <div class="pill pill-green">Управление закупками ИТ-оборудования и услуг</div>
+        </div>
+    </div>
+
+    <!-- 8. Управление персоналом -->
+    <div class="capability-block block-7">
+        <h2>Управление персоналом и операционной эффективностью</h2>
+        <div class="pills-container">
+            <div class="pill pill-green">Обучение сотрудников работе с новыми цифровыми инструментами</div>
+            <div class="pill pill-green">Управление эффективностью команд (Store Ops, Data Integration)</div>
+            <div class="pill pill-green">Планирование ресурсов для проектов интеграции</div>
+            <div class="pill pill-green">Контроль производительности команд</div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
