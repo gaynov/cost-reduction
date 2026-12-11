@@ -1,0 +1,111 @@
+@startuml
+!include <C4/C4_Container>
+title VitaStore To-Be: Cloud POS (C4 Container Diagram, полная версия)
+
+Person(cashier, "Кассир", "Сотрудник магазина")
+
+' ===== Магазин =====
+Enterprise_Boundary(edge, "Store Edge (Магазин)") {
+  Container(pos, "POS Thin Client", "PWA / планшет-приложение", "Только UI кассовой смены. Бизнес-логика и устройства — в Edge Gateway")
+  Container(edgegw, "Edge Gateway", "Mini-PC, Docker", "Outbox-очередь, снапшот справочников, оркестрация устройств, транспорт фискальных документов")
+  ContainerDb(edgedb, "Edge Store", "SQLite / embedded DB", "Снапшот номенклатуры и цен, кэш балансов лояльности, очередь чеков с идемпотентными ключами")
+  Container(hal, "Device HAL", "Docker-сервис, плагины", "Единый device API над драйверами ККТ и терминалов. Профиль устройств — из MDM")
+
+  System_Ext(term, "Payment Terminal", "Сбер (ARCUS-2) / Альфа / Ingenico / Verifone")
+  System_Ext(printer, "Fiscal Printer (ККТ)", "Фискальный регистратор с ФН. Сама фискализирует чек и хранит офлайн-очередь до 30 дней")
+}
+
+' ===== Облачный бэкенд (объём проектирования) =====
+Enterprise_Boundary(cloud, "Cloud Backend (Virtual Private Cloud)") {
+  Container(api, "API Gateway", "Managed", "Аутентификация устройств, WebSocket/MQTT-каналы, rate limiting")
+  Container(possvc, "POS Service", "Микросервис", "Смены, чеки, возвраты, дедупликация офлайн-операций")
+  Container(catalog, "Catalog & Pricing", "Микросервис", "Мастер-данные товаров и цен, версионированные дельты")
+  Container(loyalty, "Loyalty & Promo Service", "Микросервис", "Баллы, карты, локальное применение промо-правил (работает офлайн)")
+  Container(pgw, "Payment Gateway", "Сервис абстракции эквайринга", "Маршрутизация, статусы расчётов, автоматический reconciliation")
+  Container(syncsvc, "Sync Service", "Микросервис", "Приём офлайн-очередей, идемпотентность, мониторинг отставания")
+  Container(mdm, "Device & Config Mgmt", "MDM / OTA", "Zero-touch регистрация, профили HAL, OTA-обновления")
+  Container(integration, "Integration Bus", "iPaaS / ESB", "Двусторонний обмен с корпоративными системами HQ")
+  ContainerDb(cdb, "Cloud DB", "PostgreSQL", "Чеки, справочники, транзакции, аудит")
+  ContainerQueue(msgbus, "Event Broker", "Kafka", "Топики: чеки, дельты справочников, события остатков. FIFO по ключу магазина, log compaction, replay")
+}
+
+' ===== Корпоративные системы HQ (вне объёма проектирования) =====
+Enterprise_Boundary(corp, "Corporate Systems (HQ)") {
+  System(sap, "SAP ERP", "On-premises. Учёт товаров, цен, кадров, финансов")
+  System(promo, "Promo Engine", "Владелец промо-правил")
+  System(fulfillment, "Smart Fulfillment", "Омниканальная логистика: резервы, самовывоз, остатки")
+}
+
+' ===== Внешние системы =====
+System_Ext(acq_sber, "Процессинг Сбербанка", "Эквайринг терминалов ARCUS-2")
+System_Ext(acq_other, "Процессинги банков-эквайеров", "Альфа, банки терминалов Ingenico/Verifone")
+System_Ext(ofd, "ОФД", "Фискальный оператор")
+
+' ===== Потоки в магазине =====
+Rel(cashier, pos, "Кассовая смена", "UI")
+Rel(pos, edgegw, "Продажа / оплата / печать", "HTTPS over LAN")
+Rel(edgegw, edgedb, "Читает снапшот, пишет в outbox", "Local")
+Rel(edgegw, hal, "Единый device API", "Local")
+Rel(hal, term, "Команда оплаты (плагин протокола)", "USB / COM / Ethernet")
+Rel(hal, printer, "Фискальные команды", "USB / COM / Ethernet")
+
+' Фискальный транспорт: основной путь через Edge Gateway
+Rel(printer, edgegw, "Фискальные документы (транспорт)", "Ethernet / USB")
+Rel(edgegw, ofd, "Пересылка + буферизация при обрыве", "HTTPS, бэкап-канал 4G")
+Rel(printer, ofd, "Прямой канал (fallback для моделей со встроенной связью)", "HTTPS")
+
+' ===== Платёжный контур =====
+' Авторизация: терминал ходит в банк САМ, как и в AS-IS
+Rel(term, acq_sber, "Авторизация транзакции", "ARCUS-2, банковский канал терминала")
+Rel(term, acq_other, "Авторизация транзакции", "Проприетарный протокол вендора")
+
+' ===== Потоки магазин <-> облако =====
+Rel(edgegw, api, "Синхронизация, push-канал", "HTTPS / MQTT")
+Rel(api, possvc, "", "")
+Rel(api, syncsvc, "", "")
+Rel(api, catalog, "Дельты справочников", "Push")
+Rel(possvc, catalog, "", "")
+Rel(possvc, loyalty, "", "")
+Rel(syncsvc, cdb, "", "")
+Rel(syncsvc, pgw, "Финансовые факты (RRN, сумма, ID терминала)", "Event stream")
+Rel(syncsvc, integration, "События чеков", "Event stream")
+
+' ===== Поток чеков: через брокер =====
+Rel(syncsvc, msgbus, "Публикация событий чеков\n(ключ = ID магазина)", "Kafka protocol")
+Rel(msgbus, pgw, "Чтение финансовых фактов", "Kafka consumer")
+Rel(msgbus, integration, "Чтение событий для HQ", "Kafka consumer")
+
+' ===== Payment Gateway <-> банки: пост-фактум сверка =====
+Rel(pgw, acq_sber, "Реестры транзакций, статусы расчётов", "API / файлы")
+Rel(pgw, acq_other, "Реестры транзакций, статусы расчётов", "API / файлы")
+
+' ===== Интеграция с корпоративными системами =====
+Rel(integration, sap, "Чеки вверх, справочники/цены вниз, HR и финансы", "SAP IDoc / API")
+Rel(promo, integration, "Промо-правила (развёрнутые копии)", "API")
+Rel(integration, fulfillment, "События чеков и остатков", "API")
+
+' ===== Управление устройствами =====
+Rel(mdm, edgegw, "Zero-touch регистрация, профили HAL, обновления", "OTA")
+
+note as N1
+  Авторизация НЕ проходит через Payment Gateway:
+  терминал авторизует транзакцию напрямую в процессинге банка.
+  Payment Gateway видит транзакцию пост-фактум — для сверки.
+  Смена эквайера = выбор плагина HAL + конфигурация PG
+end note
+N1 .. pgw
+
+note as N2
+  SAP ERP, Promo Engine и Smart Fulfillment — системы VitaStore,
+  но находятся вне объёма проектирования POS-платформы:
+  у них свои владельцы и релизные циклы.
+  Интеграция — только через Integration Bus по контрактам
+end note
+N2 .. corp
+
+note as N3
+  Один брокер на всю платформу — Kafka (PaaS).
+  На Edge брокера нет, outbox-очередь живёт в SQLite (простота, офлайн-устойчивость).
+end note
+N3 .. msgbus
+@enduml
